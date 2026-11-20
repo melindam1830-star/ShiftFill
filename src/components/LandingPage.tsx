@@ -124,7 +124,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Zone 1: Single text element wordmark */}
           <a
             href="#top"
-            className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+            className="font-display text-lg font-bold tracking-tight text-[#5E1420] whitespace-nowrap shrink-0"
           >
             ShiftFill
           </a>
