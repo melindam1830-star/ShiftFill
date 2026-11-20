@@ -1,0 +1,505 @@
+{
+  "entities": {
+    "Shop": {
+      "title": "Shop",
+      "description": "Small business workspace configuration, blast rules, and owner binding.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the shop owner.",
+          "maxLength": 128
+        },
+        "businessName": {
+          "type": "string",
+          "description": "Display name of the shop.",
+          "maxLength": 100
+        },
+        "defaultBlastMode": {
+          "type": "string",
+          "enum": ["first-to-claim", "ranked-cascade"],
+          "description": "Default dispatch strategy for new callouts."
+        },
+        "cascadeWaveSize": {
+          "type": "number",
+          "description": "Number of staff per cascade wave."
+        },
+        "cascadeIntervalMinutes": {
+          "type": "number",
+          "description": "Minutes between cascade waves."
+        },
+        "overtimeThresholdHours": {
+          "type": "number",
+          "description": "Weekly hours threshold for overtime warnings."
+        },
+        "blockOvertimeStaff": {
+          "type": "boolean",
+          "description": "Whether to uncheck overtime-risk staff by default."
+        },
+        "blockPtoStaff": {
+          "type": "boolean",
+          "description": "Whether to automatically skip staff on approved PTO when blasting callouts."
+        },
+        "defaultBonusPerHour": {
+          "type": "number",
+          "description": "Default short-notice hourly bonus."
+        },
+        "autoCloseMessage": {
+          "type": "string",
+          "description": "Template text sent to remaining staff when a shift is claimed.",
+          "maxLength": 320
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "businessName",
+        "defaultBlastMode",
+        "cascadeWaveSize",
+        "cascadeIntervalMinutes",
+        "overtimeThresholdHours",
+        "blockOvertimeStaff",
+        "defaultBonusPerHour",
+        "autoCloseMessage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Shop employee record including private phone PII and pay rate.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Barista", "Shift Lead", "Baker", "Counter", "Prep Cook"]
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "hourlyRate": {
+          "type": "number"
+        },
+        "weeklyHours": {
+          "type": "number"
+        },
+        "standbyPriority": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Off Duty", "On Call", "On Shift", "Unavailable"]
+        },
+        "reliableFills": {
+          "type": "number"
+        },
+        "ptoHoursAvailable": {
+          "type": "number",
+          "description": "Remaining paid time-off hours available for this employee."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "name",
+        "role",
+        "phone",
+        "hourlyRate",
+        "weeklyHours",
+        "standbyPriority",
+        "status",
+        "reliableFills",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Callout": {
+      "title": "Callout",
+      "description": "Owner-managed shift callout record.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "businessName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "roleNeeded": {
+          "type": "string",
+          "enum": ["Barista", "Shift Lead", "Baker", "Counter", "Prep Cook"]
+        },
+        "calledOutBy": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "shiftDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "startTime": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "endTime": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "baseHourlyRate": {
+          "type": "number"
+        },
+        "bonusPerHour": {
+          "type": "number"
+        },
+        "bonusFlat": {
+          "type": "number"
+        },
+        "blastMode": {
+          "type": "string",
+          "enum": ["first-to-claim", "ranked-cascade"]
+        },
+        "currentWave": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "covered", "cancelled"]
+        },
+        "leaveType": {
+          "type": "string",
+          "enum": ["unplanned", "paid_pto", "paid_sick", "unpaid"]
+        },
+        "coveredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "coveredByStaffId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "coveredByName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "businessName",
+        "roleNeeded",
+        "calledOutBy",
+        "shiftDate",
+        "startTime",
+        "endTime",
+        "baseHourlyRate",
+        "bonusPerHour",
+        "bonusFlat",
+        "blastMode",
+        "currentWave",
+        "status",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ShiftBoard": {
+      "title": "ShiftBoard",
+      "description": "Atomic non-PII lock state for an open shift callout so magic-link claims cannot race.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "shopId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "covered", "cancelled"]
+        },
+        "coveredByStaffId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "coveredByFirstName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "coveredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "shopId",
+        "status",
+        "coveredByStaffId",
+        "coveredByFirstName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClaimLink": {
+      "title": "ClaimLink",
+      "description": "Tokenized non-PII per-recipient dispatch link for 1-tap mobile claiming.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "shopId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "calloutId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "staffId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "recipientFirstName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "recipientRole": {
+          "type": "string",
+          "enum": ["Barista", "Shift Lead", "Baker", "Counter", "Prep Cook"]
+        },
+        "weeklyHours": {
+          "type": "number"
+        },
+        "wave": {
+          "type": "number"
+        },
+        "businessName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "roleNeeded": {
+          "type": "string",
+          "enum": ["Barista", "Shift Lead", "Baker", "Counter", "Prep Cook"]
+        },
+        "calledOutFirstName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "shiftDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "startTime": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "endTime": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "baseHourlyRate": {
+          "type": "number"
+        },
+        "bonusPerHour": {
+          "type": "number"
+        },
+        "bonusFlat": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "dispatchStatus": {
+          "type": "string",
+          "enum": ["queued", "sent", "viewed", "declined", "claimed", "closed_filled"]
+        },
+        "declineReason": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "sentAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "respondedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "shopId",
+        "calloutId",
+        "staffId",
+        "recipientFirstName",
+        "recipientRole",
+        "weeklyHours",
+        "wave",
+        "businessName",
+        "roleNeeded",
+        "calledOutFirstName",
+        "shiftDate",
+        "startTime",
+        "endTime",
+        "baseHourlyRate",
+        "bonusPerHour",
+        "bonusFlat",
+        "notes",
+        "dispatchStatus",
+        "declineReason",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PtoRequest": {
+      "title": "PtoRequest",
+      "description": "Employee paid time-off, sick, or unpaid leave request managed by a shop owner.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "staffId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "staffName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "staffRole": {
+          "type": "string",
+          "enum": ["Barista", "Shift Lead", "Baker", "Counter", "Prep Cook"]
+        },
+        "leaveType": {
+          "type": "string",
+          "enum": ["paid_pto", "paid_sick", "unpaid"]
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "endDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "hoursRequested": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "denied"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "staffId",
+        "staffName",
+        "staffRole",
+        "leaveType",
+        "startDate",
+        "endDate",
+        "hoursRequested",
+        "status",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/shops/{shopId}": {
+      "schema": { "$ref": "#/entities/Shop" },
+      "description": "Shop configuration and blast rules owned by a verified business owner."
+    },
+    "/shops/{shopId}/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Private employee roster containing PII (phone numbers, hourly pay, PTO balance)."
+    },
+    "/shops/{shopId}/callouts/{calloutId}": {
+      "schema": { "$ref": "#/entities/Callout" },
+      "description": "Shop shift callout records managed by the shop owner."
+    },
+    "/shops/{shopId}/ptoRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/PtoRequest" },
+      "description": "Paid time-off and leave requests owned and approved by the shop owner."
+    },
+    "/shiftBoards/{calloutId}": {
+      "schema": { "$ref": "#/entities/ShiftBoard" },
+      "description": "Non-PII atomic lock document for a shift callout."
+    },
+    "/claimLinks/{tokenId}": {
+      "schema": { "$ref": "#/entities/ClaimLink" },
+      "description": "Non-PII tokenized per-recipient claim link for 1-tap mobile claiming."
+    }
+  }
+}

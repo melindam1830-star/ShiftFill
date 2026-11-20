@@ -1,0 +1,580 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isShopOwner(shopId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/shops/$(shopId)) &&
+        get(/databases/$(database)/documents/shops/$(shopId)).data.ownerUid == request.auth.uid;
+    }
+
+    function isValidRole(role) {
+      return role in ['Barista', 'Shift Lead', 'Baker', 'Counter', 'Prep Cook'];
+    }
+
+    function isValidBlastMode(mode) {
+      return mode in ['first-to-claim', 'ranked-cascade'];
+    }
+
+    // --- Validation Blueprints ---
+    function isValidShop(data) {
+      return data.keys().hasAll([
+        'ownerUid',
+        'businessName',
+        'defaultBlastMode',
+        'cascadeWaveSize',
+        'cascadeIntervalMinutes',
+        'overtimeThresholdHours',
+        'blockOvertimeStaff',
+        'defaultBonusPerHour',
+        'autoCloseMessage',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerUid',
+        'businessName',
+        'defaultBlastMode',
+        'cascadeWaveSize',
+        'cascadeIntervalMinutes',
+        'overtimeThresholdHours',
+        'blockOvertimeStaff',
+        'blockPtoStaff',
+        'defaultBonusPerHour',
+        'autoCloseMessage',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.ownerUid) &&
+      data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 100 &&
+      isValidBlastMode(data.defaultBlastMode) &&
+      data.cascadeWaveSize is number && data.cascadeWaveSize >= 1 && data.cascadeWaveSize <= 20 &&
+      data.cascadeIntervalMinutes is number && data.cascadeIntervalMinutes >= 1 && data.cascadeIntervalMinutes <= 120 &&
+      data.overtimeThresholdHours is number && data.overtimeThresholdHours >= 10 && data.overtimeThresholdHours <= 80 &&
+      data.blockOvertimeStaff is bool &&
+      (!('blockPtoStaff' in data) || data.blockPtoStaff is bool) &&
+      data.defaultBonusPerHour is number && data.defaultBonusPerHour >= 0 && data.defaultBonusPerHour <= 100 &&
+      data.autoCloseMessage is string && data.autoCloseMessage.size() >= 1 && data.autoCloseMessage.size() <= 320 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidStaff(data) {
+      return data.keys().hasAll([
+        'ownerUid',
+        'name',
+        'role',
+        'phone',
+        'hourlyRate',
+        'weeklyHours',
+        'standbyPriority',
+        'status',
+        'reliableFills',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerUid',
+        'name',
+        'role',
+        'phone',
+        'hourlyRate',
+        'weeklyHours',
+        'standbyPriority',
+        'status',
+        'reliableFills',
+        'ptoHoursAvailable',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.ownerUid) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+      isValidRole(data.role) &&
+      data.phone is string && data.phone.size() >= 4 && data.phone.size() <= 32 &&
+      data.hourlyRate is number && data.hourlyRate >= 0 && data.hourlyRate <= 500 &&
+      data.weeklyHours is number && data.weeklyHours >= 0 && data.weeklyHours <= 120 &&
+      data.standbyPriority in [1, 2, 3] &&
+      data.status in ['Off Duty', 'On Call', 'On Shift', 'Unavailable'] &&
+      data.reliableFills is number && data.reliableFills >= 0 && data.reliableFills <= 10000 &&
+      (!('ptoHoursAvailable' in data) || (data.ptoHoursAvailable is number && data.ptoHoursAvailable >= 0 && data.ptoHoursAvailable <= 500)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidCallout(data) {
+      return data.keys().hasAll([
+        'ownerUid',
+        'businessName',
+        'roleNeeded',
+        'calledOutBy',
+        'shiftDate',
+        'startTime',
+        'endTime',
+        'baseHourlyRate',
+        'bonusPerHour',
+        'bonusFlat',
+        'blastMode',
+        'currentWave',
+        'status',
+        'notes',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerUid',
+        'businessName',
+        'roleNeeded',
+        'calledOutBy',
+        'shiftDate',
+        'startTime',
+        'endTime',
+        'baseHourlyRate',
+        'bonusPerHour',
+        'bonusFlat',
+        'blastMode',
+        'currentWave',
+        'status',
+        'leaveType',
+        'coveredAt',
+        'coveredByStaffId',
+        'coveredByName',
+        'notes',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.ownerUid) &&
+      data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 100 &&
+      isValidRole(data.roleNeeded) &&
+      data.calledOutBy is string && data.calledOutBy.size() >= 1 && data.calledOutBy.size() <= 80 &&
+      data.shiftDate is string && data.shiftDate.size() >= 8 && data.shiftDate.size() <= 16 &&
+      data.startTime is string && data.startTime.size() >= 4 && data.startTime.size() <= 10 &&
+      data.endTime is string && data.endTime.size() >= 4 && data.endTime.size() <= 10 &&
+      data.baseHourlyRate is number && data.baseHourlyRate >= 0 && data.baseHourlyRate <= 500 &&
+      data.bonusPerHour is number && data.bonusPerHour >= 0 && data.bonusPerHour <= 200 &&
+      data.bonusFlat is number && data.bonusFlat >= 0 && data.bonusFlat <= 1000 &&
+      isValidBlastMode(data.blastMode) &&
+      data.currentWave is number && data.currentWave >= 1 && data.currentWave <= 20 &&
+      data.status in ['open', 'covered', 'cancelled'] &&
+      (!('leaveType' in data) || data.leaveType in ['unplanned', 'paid_pto', 'paid_sick', 'unpaid']) &&
+      (!('coveredAt' in data) || data.coveredAt is timestamp) &&
+      (!('coveredByStaffId' in data) || (data.coveredByStaffId is string && data.coveredByStaffId.size() <= 128)) &&
+      (!('coveredByName' in data) || (data.coveredByName is string && data.coveredByName.size() <= 80)) &&
+      data.notes is string && data.notes.size() <= 400 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPtoRequest(data) {
+      return data.keys().hasAll([
+        'ownerUid',
+        'staffId',
+        'staffName',
+        'staffRole',
+        'leaveType',
+        'startDate',
+        'endDate',
+        'hoursRequested',
+        'status',
+        'notes',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerUid',
+        'staffId',
+        'staffName',
+        'staffRole',
+        'leaveType',
+        'startDate',
+        'endDate',
+        'hoursRequested',
+        'status',
+        'notes',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.ownerUid) &&
+      isValidId(data.staffId) &&
+      data.staffName is string && data.staffName.size() >= 1 && data.staffName.size() <= 80 &&
+      isValidRole(data.staffRole) &&
+      data.leaveType in ['paid_pto', 'paid_sick', 'unpaid'] &&
+      data.startDate is string && data.startDate.size() >= 8 && data.startDate.size() <= 16 &&
+      data.endDate is string && data.endDate.size() >= 8 && data.endDate.size() <= 16 &&
+      data.hoursRequested is number && data.hoursRequested >= 1 && data.hoursRequested <= 240 &&
+      data.status in ['pending', 'approved', 'denied'] &&
+      data.notes is string && data.notes.size() <= 300 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidShiftBoard(data) {
+      return data.keys().hasAll([
+        'ownerUid',
+        'shopId',
+        'status',
+        'coveredByStaffId',
+        'coveredByFirstName',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerUid',
+        'shopId',
+        'status',
+        'coveredByStaffId',
+        'coveredByFirstName',
+        'coveredAt',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.ownerUid) &&
+      isValidId(data.shopId) &&
+      data.status in ['open', 'covered', 'cancelled'] &&
+      data.coveredByStaffId is string && data.coveredByStaffId.size() <= 128 &&
+      data.coveredByFirstName is string && data.coveredByFirstName.size() <= 60 &&
+      (!('coveredAt' in data) || data.coveredAt is timestamp) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidClaimLink(data) {
+      return data.keys().hasAll([
+        'ownerUid',
+        'shopId',
+        'calloutId',
+        'staffId',
+        'recipientFirstName',
+        'recipientRole',
+        'weeklyHours',
+        'wave',
+        'businessName',
+        'roleNeeded',
+        'calledOutFirstName',
+        'shiftDate',
+        'startTime',
+        'endTime',
+        'baseHourlyRate',
+        'bonusPerHour',
+        'bonusFlat',
+        'notes',
+        'dispatchStatus',
+        'declineReason',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerUid',
+        'shopId',
+        'calloutId',
+        'staffId',
+        'recipientFirstName',
+        'recipientRole',
+        'weeklyHours',
+        'wave',
+        'businessName',
+        'roleNeeded',
+        'calledOutFirstName',
+        'shiftDate',
+        'startTime',
+        'endTime',
+        'baseHourlyRate',
+        'bonusPerHour',
+        'bonusFlat',
+        'notes',
+        'dispatchStatus',
+        'declineReason',
+        'sentAt',
+        'respondedAt',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.ownerUid) &&
+      isValidId(data.shopId) &&
+      isValidId(data.calloutId) &&
+      isValidId(data.staffId) &&
+      data.recipientFirstName is string && data.recipientFirstName.size() >= 1 && data.recipientFirstName.size() <= 60 &&
+      isValidRole(data.recipientRole) &&
+      data.weeklyHours is number && data.weeklyHours >= 0 && data.weeklyHours <= 120 &&
+      data.wave is number && data.wave >= 1 && data.wave <= 20 &&
+      data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 100 &&
+      isValidRole(data.roleNeeded) &&
+      data.calledOutFirstName is string && data.calledOutFirstName.size() >= 1 && data.calledOutFirstName.size() <= 60 &&
+      data.shiftDate is string && data.shiftDate.size() >= 8 && data.shiftDate.size() <= 16 &&
+      data.startTime is string && data.startTime.size() >= 4 && data.startTime.size() <= 10 &&
+      data.endTime is string && data.endTime.size() >= 4 && data.endTime.size() <= 10 &&
+      data.baseHourlyRate is number && data.baseHourlyRate >= 0 && data.baseHourlyRate <= 500 &&
+      data.bonusPerHour is number && data.bonusPerHour >= 0 && data.bonusPerHour <= 200 &&
+      data.bonusFlat is number && data.bonusFlat >= 0 && data.bonusFlat <= 1000 &&
+      data.notes is string && data.notes.size() <= 400 &&
+      data.dispatchStatus in ['queued', 'sent', 'viewed', 'declined', 'claimed', 'closed_filled'] &&
+      data.declineReason is string && data.declineReason.size() <= 140 &&
+      (!('sentAt' in data) || data.sentAt is timestamp) &&
+      (!('respondedAt' in data) || data.respondedAt is timestamp) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /shops/{shopId} {
+      allow get: if isValidId(shopId) && isSignedIn() && (
+        (resource == null && shopId == request.auth.uid) ||
+        (resource != null && existing().ownerUid == request.auth.uid)
+      );
+      allow list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(shopId) && isSignedIn() &&
+        shopId == request.auth.uid &&
+        isValidShop(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(shopId) && isSignedIn() &&
+        existing().ownerUid == request.auth.uid &&
+        isValidShop(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'businessName',
+          'defaultBlastMode',
+          'cascadeWaveSize',
+          'cascadeIntervalMinutes',
+          'overtimeThresholdHours',
+          'blockOvertimeStaff',
+          'blockPtoStaff',
+          'defaultBonusPerHour',
+          'autoCloseMessage',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(shopId) && isSignedIn() && existing().ownerUid == request.auth.uid;
+
+      match /staff/{staffId} {
+        allow get: if isValidId(shopId) && isValidId(staffId) && isShopOwner(shopId);
+        allow list: if isValidId(shopId) && isSignedIn() && resource.data.ownerUid == request.auth.uid;
+        allow create: if isValidId(shopId) && isValidId(staffId) &&
+          isValidStaff(incoming()) &&
+          isShopOwner(shopId) &&
+          incoming().ownerUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(shopId) && isValidId(staffId) &&
+          isValidStaff(incoming()) &&
+          isShopOwner(shopId) &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'role',
+            'phone',
+            'hourlyRate',
+            'weeklyHours',
+            'standbyPriority',
+            'status',
+            'reliableFills',
+            'ptoHoursAvailable',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(shopId) && isValidId(staffId) && isShopOwner(shopId);
+      }
+
+      match /ptoRequests/{requestId} {
+        allow get: if isValidId(shopId) && isValidId(requestId) && isShopOwner(shopId);
+        allow list: if isValidId(shopId) && isSignedIn() && resource.data.ownerUid == request.auth.uid;
+        allow create: if isValidId(shopId) && isValidId(requestId) &&
+          isValidPtoRequest(incoming()) &&
+          isShopOwner(shopId) &&
+          incoming().ownerUid == request.auth.uid &&
+          incoming().status in ['pending', 'approved'] &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(shopId) && isValidId(requestId) &&
+          isValidPtoRequest(incoming()) &&
+          isShopOwner(shopId) &&
+          existing().status == 'pending' &&
+          incoming().status in ['approved', 'denied'] &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().staffId == existing().staffId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if isValidId(shopId) && isValidId(requestId) && isShopOwner(shopId);
+      }
+
+      match /callouts/{calloutId} {
+        allow get: if isValidId(shopId) && isValidId(calloutId) && isShopOwner(shopId);
+        allow list: if isValidId(shopId) && isSignedIn() && resource.data.ownerUid == request.auth.uid;
+        allow create: if isValidId(shopId) && isValidId(calloutId) &&
+          isValidCallout(incoming()) &&
+          isShopOwner(shopId) &&
+          incoming().ownerUid == request.auth.uid &&
+          incoming().status == 'open' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          existsAfter(/databases/$(database)/documents/shiftBoards/$(calloutId));
+        allow update: if isValidId(shopId) && isValidId(calloutId) &&
+          isValidCallout(incoming()) &&
+          isShopOwner(shopId) &&
+          existing().status == 'open' &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            (
+              incoming().status == 'open' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['currentWave', 'updatedAt'])
+            ) ||
+            (
+              incoming().status == 'covered' &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'status',
+                'coveredAt',
+                'coveredByStaffId',
+                'coveredByName',
+                'updatedAt'
+              ])
+            ) ||
+            (
+              incoming().status == 'cancelled' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(shopId) && isValidId(calloutId) && isShopOwner(shopId);
+      }
+    }
+
+    match /shiftBoards/{calloutId} {
+      allow get: if isValidId(calloutId);
+      allow list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(calloutId) && isSignedIn() &&
+        isValidShiftBoard(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().status == 'open' &&
+        incoming().coveredByStaffId == '' &&
+        incoming().coveredByFirstName == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(calloutId) &&
+        isValidShiftBoard(incoming()) &&
+        existing().status == 'open' &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().shopId == existing().shopId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isSignedIn() &&
+            existing().ownerUid == request.auth.uid &&
+            incoming().status in ['covered', 'cancelled'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'coveredByStaffId',
+              'coveredByFirstName',
+              'coveredAt',
+              'updatedAt'
+            ])
+          ) ||
+          (
+            incoming().status == 'covered' &&
+            incoming().coveredAt == request.time &&
+            incoming().coveredByStaffId.size() >= 1 &&
+            incoming().coveredByFirstName.size() >= 1 &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'coveredByStaffId',
+              'coveredByFirstName',
+              'coveredAt',
+              'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(calloutId) && isSignedIn() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /claimLinks/{tokenId} {
+      allow get: if isValidId(tokenId);
+      allow list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(tokenId) && isSignedIn() &&
+        isValidClaimLink(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/shiftBoards/$(incoming().calloutId));
+      allow update: if isValidId(tokenId) &&
+        isValidClaimLink(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().shopId == existing().shopId &&
+        incoming().calloutId == existing().calloutId &&
+        incoming().staffId == existing().staffId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isSignedIn() &&
+            existing().ownerUid == request.auth.uid &&
+            incoming().dispatchStatus in ['sent', 'claimed', 'closed_filled'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'dispatchStatus',
+              'sentAt',
+              'respondedAt',
+              'updatedAt'
+            ])
+          ) ||
+          (
+            existing().dispatchStatus == 'sent' &&
+            incoming().dispatchStatus == 'viewed' &&
+            incoming().respondedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'dispatchStatus',
+              'respondedAt',
+              'updatedAt'
+            ])
+          ) ||
+          (
+            (existing().dispatchStatus == 'sent' || existing().dispatchStatus == 'viewed') &&
+            incoming().dispatchStatus == 'declined' &&
+            incoming().respondedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'dispatchStatus',
+              'declineReason',
+              'respondedAt',
+              'updatedAt'
+            ])
+          ) ||
+          (
+            (existing().dispatchStatus == 'sent' || existing().dispatchStatus == 'viewed' || existing().dispatchStatus == 'declined') &&
+            incoming().dispatchStatus == 'claimed' &&
+            incoming().respondedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'dispatchStatus',
+              'respondedAt',
+              'updatedAt'
+            ]) &&
+            getAfter(/databases/$(database)/documents/shiftBoards/$(existing().calloutId)).data.status == 'covered' &&
+            getAfter(/databases/$(database)/documents/shiftBoards/$(existing().calloutId)).data.coveredByStaffId == existing().staffId
+          )
+        );
+      allow delete: if isValidId(tokenId) && isSignedIn() && existing().ownerUid == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ShiftFill",
+  "description": "Instant shift callout and standby coverage tool for small businesses. Text eligible off-duty staff with 1-tap claim links and auto-close the shift the moment someone covers it.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
