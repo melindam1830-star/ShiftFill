@@ -4,6 +4,13 @@
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ShiftFill brand — maroon & white */
+  --color-brand: #7A1F2B;
+  --color-brand-dark: #5E1420;
+  --color-brand-deep: #3D0A13;
+  --color-brand-light: #B04250;
+  --color-brand-tint: #F8F5F5;
 }
 
 @layer base {
