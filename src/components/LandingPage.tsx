@@ -165,7 +165,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <button
               type="button"
               onClick={() => handleConsoleLaunch('header')}
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-[#7A1F2B] hover:bg-[#5E1420] rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               {primaryCtaLabel}
             </button>
@@ -219,7 +219,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 setMobileMenuOpen(false);
                 handleConsoleLaunch('mobile_nav');
               }}
-              className="w-full min-h-[44px] px-4 py-2.5 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors"
+              className="w-full min-h-[44px] px-4 py-2.5 text-sm font-semibold text-white bg-[#7A1F2B] hover:bg-[#5E1420] rounded-lg transition-colors"
             >
               {primaryCtaLabel}
             </button>
@@ -256,7 +256,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={() => handleConsoleLaunch('hero')}
-                  className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#7A1F2B] hover:bg-[#5E1420] rounded-lg transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>{primaryCtaLabel}</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
@@ -292,7 +292,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   />
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center p-8 text-center text-slate-200">
-                    <Clock className="w-10 h-10 text-blue-400 mb-3" />
+                    <Clock className="w-10 h-10 text-[#D98A94] mb-3" />
                     <p className="font-display text-lg font-semibold">Morning Opening Coverage</p>
                     <p className="text-sm text-slate-400 mt-1">
                       06:00–14:00 Barista shift filled before first espresso pour
@@ -349,7 +349,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <section id="how-it-works" className="border-t border-slate-200 bg-white py-16 lg:py-24">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-12">
             <div className="max-w-2xl space-y-3">
-              <p className="text-xs font-semibold text-blue-700">How It Works</p>
+              <p className="text-xs font-semibold text-[#7A1F2B]">How It Works</p>
               <h2
                 className="font-display font-bold tracking-tight text-slate-900"
                 style={{ fontSize: 'clamp(1.6rem, 2.8vw, 2.25rem)', textWrap: 'balance' }}
@@ -364,7 +364,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               <div className="border border-slate-200 rounded-xl p-6 bg-slate-50/60 space-y-3">
-                <p className="text-sm font-mono font-semibold text-blue-700 tabular-nums">01.</p>
+                <p className="text-sm font-mono font-semibold text-[#7A1F2B] tabular-nums">01.</p>
                 <h3 className="text-lg font-semibold text-slate-900">
                   Paste the callout or pick the slot
                 </h3>
@@ -375,7 +375,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
 
               <div className="border border-slate-200 rounded-xl p-6 bg-slate-50/60 space-y-3">
-                <p className="text-sm font-mono font-semibold text-blue-700 tabular-nums">02.</p>
+                <p className="text-sm font-mono font-semibold text-[#7A1F2B] tabular-nums">02.</p>
                 <h3 className="text-lg font-semibold text-slate-900">
                   Blast all or cascade in waves
                 </h3>
@@ -386,7 +386,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
 
               <div className="border border-slate-200 rounded-xl p-6 bg-slate-50/60 space-y-3">
-                <p className="text-sm font-mono font-semibold text-blue-700 tabular-nums">03.</p>
+                <p className="text-sm font-mono font-semibold text-[#7A1F2B] tabular-nums">03.</p>
                 <h3 className="text-lg font-semibold text-slate-900">
                   First tap locks the shift
                 </h3>
@@ -404,7 +404,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
               <div className="max-w-2xl space-y-2">
-                <p className="text-xs font-semibold text-blue-700">Capabilities</p>
+                <p className="text-xs font-semibold text-[#7A1F2B]">Capabilities</p>
                 <h2
                   className="font-display font-bold tracking-tight text-slate-900"
                   style={{ fontSize: 'clamp(1.6rem, 2.8vw, 2.25rem)', textWrap: 'balance' }}
@@ -427,7 +427,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-2">
                 <div className="p-6 flex flex-col justify-between space-y-5">
                   <div className="space-y-2.5">
-                    <Smartphone className="w-5 h-5 text-blue-700" />
+                    <Smartphone className="w-5 h-5 text-[#7A1F2B]" />
                     <h3 className="text-lg font-semibold text-slate-900">
                       Zero-login mobile claim links
                     </h3>
@@ -460,7 +460,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               {/* Row 1 Right: 5 cols */}
               <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between space-y-6">
                 <div className="space-y-2.5">
-                  <ShieldCheck className="w-5 h-5 text-blue-700" />
+                  <ShieldCheck className="w-5 h-5 text-[#7A1F2B]" />
                   <h3 className="text-lg font-semibold text-slate-900">
                     Overtime &amp; PTO guardrails built in
                   </h3>
@@ -490,7 +490,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               {/* Row 2 Left: 5 cols */}
               <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between space-y-6">
                 <div className="space-y-2.5">
-                  <MessageSquare className="w-5 h-5 text-blue-700" />
+                  <MessageSquare className="w-5 h-5 text-[#7A1F2B]" />
                   <h3 className="text-lg font-semibold text-slate-900">
                     Paste sick texts &amp; tone-tune SMS
                   </h3>
@@ -509,7 +509,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-2">
                 <div className="p-6 flex flex-col justify-between space-y-5">
                   <div className="space-y-2.5">
-                    <CheckCircle2 className="w-5 h-5 text-blue-700" />
+                    <CheckCircle2 className="w-5 h-5 text-[#7A1F2B]" />
                     <h3 className="text-lg font-semibold text-slate-900">
                       Simple standby roster, not bloated payroll
                     </h3>
@@ -547,7 +547,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <section id="pricing" className="border-t border-slate-200 bg-white py-16 lg:py-24">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-12">
             <div className="max-w-2xl space-y-2">
-              <p className="text-xs font-semibold text-blue-700">Simple Shop Pricing</p>
+              <p className="text-xs font-semibold text-[#7A1F2B]">Simple Shop Pricing</p>
               <h2
                 className="font-display font-bold tracking-tight text-slate-900"
                 style={{ fontSize: 'clamp(1.6rem, 2.8vw, 2.25rem)', textWrap: 'balance' }}
@@ -577,15 +577,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
                   <ul className="space-y-2.5 text-sm text-slate-700 pt-2">
                     <li className="flex items-start gap-2.5">
-                      <Check className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
+                      <Check className="w-4 h-4 text-[#7A1F2B] shrink-0 mt-0.5" />
                       <span>Full callout console &amp; simulated phone preview</span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <Check className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
+                      <Check className="w-4 h-4 text-[#7A1F2B] shrink-0 mt-0.5" />
                       <span>Copy-paste SMS links to send from your own phone</span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <Check className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
+                      <Check className="w-4 h-4 text-[#7A1F2B] shrink-0 mt-0.5" />
                       <span>Google sign-in for cloud roster &amp; real-time sync</span>
                     </li>
                   </ul>
@@ -601,7 +601,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
 
               {/* Plan 2 */}
-              <div className="border border-blue-700 rounded-xl p-7 bg-white flex flex-col justify-between space-y-6">
+              <div className="border border-[#7A1F2B] rounded-xl p-7 bg-white flex flex-col justify-between space-y-6">
                 <div className="space-y-4">
                   <div>
                     <h3 className="text-lg font-semibold text-slate-900">
@@ -618,21 +618,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       </span>
                       <span className="text-sm text-slate-500">/ location / month</span>
                     </div>
-                    <p className="text-xs font-medium text-blue-700">
+                    <p className="text-xs font-medium text-[#7A1F2B]">
                       Founding Shop Offer · $29/mo locked in for the first 10 shops
                     </p>
                   </div>
                   <ul className="space-y-2.5 text-sm text-slate-700 pt-2">
                     <li className="flex items-start gap-2.5">
-                      <Check className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
+                      <Check className="w-4 h-4 text-[#7A1F2B] shrink-0 mt-0.5" />
                       <span>Unlimited standby staff &amp; callouts for one store</span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <Check className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
+                      <Check className="w-4 h-4 text-[#7A1F2B] shrink-0 mt-0.5" />
                       <span>Automated Twilio SMS blasts &amp; auto-close notifications</span>
                     </li>
                     <li className="flex items-start gap-2.5">
-                      <Check className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
+                      <Check className="w-4 h-4 text-[#7A1F2B] shrink-0 mt-0.5" />
                       <span>15-minute founder setup call with your real team roster</span>
                     </li>
                   </ul>
@@ -644,7 +644,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackLandingEvent('begin_checkout', { placement: 'pricing_card' })}
-                    className="w-full inline-flex items-center justify-center py-2.5 px-4 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors whitespace-nowrap"
+                    className="w-full inline-flex items-center justify-center py-2.5 px-4 text-sm font-semibold text-white bg-[#7A1F2B] hover:bg-[#5E1420] rounded-lg transition-colors whitespace-nowrap"
                   >
                     Claim Founding Spot ($29/mo)
                   </a>
@@ -664,7 +664,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <section id="early-access" className="border-t border-slate-200 bg-slate-50 py-16 lg:py-24">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5 space-y-3">
-              <p className="text-xs font-semibold text-blue-700">Early Access Pilot</p>
+              <p className="text-xs font-semibold text-[#7A1F2B]">Early Access Pilot</p>
               <h2
                 className="font-display font-bold tracking-tight text-slate-900"
                 style={{ fontSize: 'clamp(1.6rem, 2.8vw, 2.25rem)', textWrap: 'balance' }}
@@ -696,7 +696,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       onClick={() =>
                         trackLandingEvent('begin_checkout', { placement: 'lead_confirmation' })
                       }
-                      className="px-4 py-2.5 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors whitespace-nowrap"
+                      className="px-4 py-2.5 text-sm font-semibold text-white bg-[#7A1F2B] hover:bg-[#5E1420] rounded-lg transition-colors whitespace-nowrap"
                     >
                       Claim $29/mo Founding Plan
                     </a>
@@ -733,7 +733,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         onChange={(e) => setShopName(e.target.value)}
                         placeholder="e.g., Alder Street Coffee"
                         required
-                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#7A1F2B]"
                       />
                     </div>
                     <div>
@@ -750,7 +750,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         onChange={(e) => setOwnerEmail(e.target.value)}
                         placeholder="you@yourshop.com"
                         required
-                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#7A1F2B]"
                       />
                     </div>
                   </div>
@@ -767,7 +767,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         id="lead-size"
                         value={teamSize}
                         onChange={(e) => setTeamSize(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#7A1F2B]"
                       >
                         <option value="Under 5 staff">Under 5 staff</option>
                         <option value="5-15 staff">5–15 staff</option>
@@ -788,7 +788,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         value={biggestPain}
                         onChange={(e) => setBiggestPain(e.target.value)}
                         placeholder="e.g., 6 AM openers calling out"
-                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600"
+                        className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#7A1F2B]"
                       />
                     </div>
                   </div>
@@ -802,7 +802,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                      className="px-5 py-2.5 text-sm font-semibold text-white bg-[#7A1F2B] hover:bg-[#5E1420] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
                     >
                       {submitting ? 'Saving...' : 'Request Pilot Setup'}
                     </button>
@@ -835,7 +835,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <button
               type="button"
               onClick={() => onLaunchConsole(false)}
-              className="font-medium text-blue-700 hover:text-blue-800"
+              className="font-medium text-[#7A1F2B] hover:hover:text-[#5E1420]"
             >
               {primaryCtaLabel}
             </button>
