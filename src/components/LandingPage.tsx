@@ -75,6 +75,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     }
 
     setSubmitting(true);
+
+      // Lead capture — mirror submission into the leads database (same store as the Early Access page)
+      fetch('https://api.getjuno.com/api/v1/db/exposures/AV3LR5MMPUUUimhZn69m33GTROKY7RmHQxtRH2BjfrLhNfa5pY7XfH6yJcjEu6lWBw', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: trimmedShop,
+          shop_name: trimmedShop,
+          contact_name: trimmedShop,
+          email: trimmedEmail,
+          shop_type: 'Cafe',
+          staff_count: teamSize,
+          pain_point: biggestPain.trim(),
+          status_2: 'New',
+        }),
+      }).catch(() => {});
     try {
       await fetch('/api/early-access', {
         method: 'POST',
@@ -235,6 +251,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
                 <span>Built for Cafés, Bakeries &amp; Local Shops</span>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F2D7DC] text-[#5E1420] font-semibold">Founding spots — 20 shops, then standard pricing</span>
                 <span aria-hidden="true">·</span>
                 <span>Zero Staff App Downloads</span>
               </div>
@@ -539,6 +557,41 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   )}
                 </div>
               </div>
+
+        {/* Phone SMS mockup — from Early Access page */}
+        <section className="bg-slate-50 py-14 lg:py-20">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+            <div className="space-y-4">
+              <p className="text-xs font-semibold text-[#7A1F2B] uppercase tracking-wider font-mono">Live SMS thread</p>
+              <h2 className="font-display font-bold tracking-tight text-slate-900" style={{ fontSize: 'clamp(1.6rem, 2.8vw, 2.25rem)', textWrap: 'balance' }}>
+                The whole callout, handled in one thread.
+              </h2>
+              <p className="text-base text-slate-600 leading-relaxed max-w-md">
+                No group chat chaos, no reply-all confusion. Staff get a clean text with one button. The moment someone claims, everyone else is told 'all set' — automatically.
+              </p>
+            </div>
+            <div className="mx-auto w-full max-w-[340px] rounded-[2.5rem] border-[10px] border-slate-900 bg-white shadow-xl overflow-hidden">
+              <div className="bg-slate-900 text-white text-xs font-semibold px-5 py-3 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /> ShiftFill — Coverage live
+              </div>
+              <div className="p-5 space-y-3 text-sm">
+                <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-slate-100 px-4 py-2.5 text-slate-800">
+                  ☕ Bakehouse: Barista shift today 6:30a–2:30p is open. Tap to claim:
+                </div>
+                <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-slate-100 px-4 py-2.5 text-slate-500">
+                  ⏳ Sent to 6 eligible staff. Overtime &amp; PTO skipped automatically.
+                </div>
+                <div className="max-w-[85%] ml-auto rounded-2xl rounded-br-sm bg-[#7A1F2B] text-white px-4 py-2.5">
+                  Accepted — see you at 6:30!
+                </div>
+                <div className="rounded-xl bg-[#F2D7DC] text-[#5E1420] px-4 py-3 font-semibold text-center">
+                  ✅ Shift covered — 4 min 12 sec
+                  <span className="block text-xs font-normal mt-0.5">Everyone else got an auto "all set" text</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
             </div>
           </div>
         </section>

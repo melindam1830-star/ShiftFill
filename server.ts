@@ -79,17 +79,23 @@ interface ActiveBlastRecord {
 
 const activeBlasts = new Map<string, ActiveBlastRecord>();
 
-function isTwilioConfigured(): boolean {
-  const sid = process.env.TWILIO_ACCOUNT_SID?.trim() ?? '';
-  const token = process.env.TWILIO_AUTH_TOKEN?.trim() ?? '';
-  const from = process.env.TWILIO_PHONE_NUMBER?.trim() ?? '';
+// ─── Aircall SMS engine (replaces Twilio) ─────────────────────────────
+// Requires three env vars:
+//   AIRCALL_API_ID / AIRCALL_API_TOKEN  — API credentials (Basic auth)
+//   AIRCALL_NUMBER_ID                   — numeric ID of the Aircall number
+//                                         configured for High Volume SMS
+// See: https://developers.aircall.io/api-references#high-volume-messages
+function isSmsConfigured(): boolean {
+  const apiId = process.env.AIRCALL_API_ID?.trim() ?? '';
+  const apiToken = process.env.AIRCALL_API_TOKEN?.trim() ?? '';
+  const numberId = process.env.AIRCALL_NUMBER_ID?.trim() ?? '';
   return (
-    sid.length > 0 &&
-    token.length > 0 &&
-    from.length > 0 &&
-    !sid.startsWith('MY_') &&
-    !token.startsWith('MY_') &&
-    from !== '+15550000000'
+    apiId.length > 0 &&
+    apiToken.length > 0 &&
+    numberId.length > 0 &&
+    !apiId.startsWith('MY_') &&
+    !apiToken.startsWith('MY_') &&
+    numberId !== '0'
   );
 }
 
@@ -101,33 +107,30 @@ function normalizePhone(raw: string): string {
   return `+${digits}`;
 }
 
-async function sendTwilioSms(to: string, body: string): Promise<{ ok: boolean; error?: string }> {
-  const sid = process.env.TWILIO_ACCOUNT_SID!.trim();
-  const token = process.env.TWILIO_AUTH_TOKEN!.trim();
-  const from = process.env.TWILIO_PHONE_NUMBER!.trim();
+async function sendAircallSms(to: string, body: string): Promise<{ ok: boolean; error?: string }> {
+  const apiId = process.env.AIRCALL_API_ID!.trim();
+  const apiToken = process.env.AIRCALL_API_TOKEN!.trim();
+  const numberId = process.env.AIRCALL_NUMBER_ID!.trim();
 
-  const endpoint = `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(sid)}/Messages.json`;
-  const authHeader = Buffer.from(`${sid}:${token}`).toString('base64');
-
-  const params = new URLSearchParams({
-    To: normalizePhone(to),
-    From: from,
-    Body: body,
-  });
+  const endpoint = `https://api.aircall.io/v1/numbers/${encodeURIComponent(numberId)}/messages/send`;
+  const authHeader = Buffer.from(`${apiId}:${apiToken}`).toString('base64');
 
   try {
     const res = await fetch(endpoint, {
       method: 'POST',
       headers: {
         Authorization: `Basic ${authHeader}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
+        'Content-Type': 'application/json',
       },
-      body: params.toString(),
+      body: JSON.stringify({
+        to: normalizePhone(to),
+        body: body.slice(0, 1600), // Aircall max message length
+      }),
     });
 
     if (!res.ok) {
       const errText = await res.text();
-      return { ok: false, error: `Twilio HTTP ${res.status}: ${errText.slice(0, 180)}` };
+      return { ok: false, error: `Aircall HTTP ${res.status}: ${errText.slice(0, 180)}` };
     }
     return { ok: true };
   } catch (err) {
@@ -141,9 +144,9 @@ async function startServer() {
 
   app.get('/api/sms/status', (_req, res) => {
     res.json({
-      configured: isTwilioConfigured(),
-      senderPreview: isTwilioConfigured()
-        ? `${process.env.TWILIO_PHONE_NUMBER?.slice(0, 5)}•••${process.env.TWILIO_PHONE_NUMBER?.slice(-2)}`
+      configured: isSmsConfigured(),
+      senderPreview: isSmsConfigured()
+        ? `Aircall number •••${process.env.AIRCALL_NUMBER_ID?.slice(-3)}`
         : null,
     });
   });
@@ -194,12 +197,12 @@ async function startServer() {
       recipients: mergedRecipients,
     });
 
-    if (!isTwilioConfigured()) {
+    if (!isSmsConfigured()) {
       res.json({
         configured: false,
         sentCount: 0,
         failedCount: 0,
-        message: 'Twilio keys not configured yet; magic links saved for copy-paste or preview.',
+        message: 'Aircall keys not configured yet; magic links saved for copy-paste or preview.',
       });
       return;
     }
@@ -207,7 +210,7 @@ async function startServer() {
     const results = await Promise.all(
       recipients.map(async (recipient) => {
         const body = `Hi ${recipient.firstName} — ${businessName} needs a ${roleNeeded} ${dateLabel} ${startTime}–${endTime} (${durationHours}h)${bonusText ? ` ${bonusText}` : ''}. Tap to claim or pass: ${recipient.claimUrl}`;
-        const outcome = await sendTwilioSms(recipient.phone, body);
+        const outcome = await sendAircallSms(recipient.phone, body);
         return { staffId: recipient.staffId, ...outcome };
       })
     );
@@ -236,20 +239,20 @@ async function startServer() {
 
     const record = activeBlasts.get(calloutId);
     if (!record) {
-      res.json({ configured: isTwilioConfigured(), closedCount: 0 });
+      res.json({ configured: isSmsConfigured(), closedCount: 0 });
       return;
     }
 
     activeBlasts.delete(calloutId);
 
-    if (!isTwilioConfigured()) {
+    if (!isSmsConfigured()) {
       res.json({ configured: false, closedCount: 0 });
       return;
     }
 
     const remaining = record.recipients.filter((r) => r.staffId !== claimedByStaffId);
     const results = await Promise.all(
-      remaining.map((r) => sendTwilioSms(r.phone, record.autoCloseMessage))
+      remaining.map((r) => sendAircallSms(r.phone, record.autoCloseMessage))
     );
 
     res.json({
@@ -257,9 +260,6 @@ async function startServer() {
       closedCount: results.filter((r) => r.ok).length,
     });
   });
-
-  app.get('/api/backup.zip', (_req, res) => {
-    const zipPath = path.resolve(__dirname, 'shiftfill-backup.zip');
     if (!fs.existsSync(zipPath)) {
       res.status(404).json({ error: 'Backup zip not found.' });
       return;
