@@ -14,7 +14,8 @@ import heroCafeImg from '../assets/images/hero_cafe_shift_1795133121650.jpg';
 import bakeryTeamImg from '../assets/images/bakery_morning_team_1795133121590.jpg';
 import retailTeamImg from '../assets/images/retail_counter_team_1795133120840.jpg';
 
-const STRIPE_CHECKOUT_URL = 'https://buy.stripe.com/4gM9AUfzy6gVcl99Jncwg01';
+const WHOP_CHECKOUT_URL = 'https://whop.com/checkout/plan_uayfFjgaeWKru';
+const WHOP_FREE_CHECKOUT_URL = 'https://whop.com/checkout/plan_zO83elLFwY2yF';
 
 declare global {
   interface Window {
@@ -644,13 +645,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </ul>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleConsoleLaunch('pricing_free')}
-                  className="w-full py-2.5 px-4 text-sm font-semibold text-slate-800 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg transition-colors"
+                <a
+                  href={WHOP_FREE_CHECKOUT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackLandingEvent('begin_checkout', { placement: 'pricing_free' })}
+                  className="w-full inline-flex items-center justify-center py-2.5 px-4 text-sm font-semibold text-slate-800 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg transition-colors"
                 >
                   Launch Free Console
-                </button>
+                </a>
               </div>
 
               {/* Plan 2 */}
@@ -693,7 +696,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
                 <div className="space-y-2.5">
                   <a
-                    href={STRIPE_CHECKOUT_URL}
+                    href={WHOP_CHECKOUT_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackLandingEvent('begin_checkout', { placement: 'pricing_card' })}
@@ -743,7 +746,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </p>
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <a
-                      href={STRIPE_CHECKOUT_URL}
+                      href={WHOP_CHECKOUT_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() =>
